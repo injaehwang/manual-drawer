@@ -1,0 +1,64 @@
+---
+title: Projects
+description: Search, filter and create projects
+sidebar:
+  order: 1
+---
+
+import PageHero from '@components/PageHero.astro'
+import Annotated from '@components/Annotated.astro'
+import StateVariants from '@components/StateVariants.astro'
+import RoleMatrix from '@components/RoleMatrix.astro'
+import TaskList from '@components/TaskList.astro'
+
+<PageHero
+  screenshot="/screenshots/projects-populated.svg"
+  alt="Project list page"
+  role="admin"
+  locale="English"
+  state="default"
+/>
+
+## Overview
+
+Lists all registered projects as cards. Search by name, filter by status, and (if permitted) create new projects.
+
+## Access
+
+- Sign-in required
+- All roles (admin & member)
+
+## Layout
+
+<Annotated
+  image="/screenshots/projects-populated.svg"
+  alt="Main elements"
+  markers={[
+    { x: 34, y: 25, label: 'Search — find by project name' },
+    { x: 72, y: 25, label: 'Status filter — All / Active / Archived' },
+    { x: 91, y: 16, label: 'New project button (admin & member only)' },
+    { x: 18, y: 43, label: 'Project card — click to see detail' }
+  ]}
+/>
+
+## States
+
+<StateVariants
+  variants={[
+    { id: 'populated', label: 'Default', image: '/screenshots/projects-populated.svg', caption: 'Projects listed as cards' },
+    { id: 'empty', label: 'Empty', image: '/screenshots/projects-empty.svg', caption: 'Shown when no projects exist' },
+    { id: 'error', label: 'Error', image: '/screenshots/projects-error.svg', caption: 'Retry button appears on server error' }
+  ]}
+/>
+
+## Role differences
+
+<RoleMatrix
+  roles={['Admin', 'Member']}
+  rows={[
+    { feature: 'View list', values: ['✅', '✅'] },
+    { feature: 'Search & filter', values: ['✅', '✅'] },
+    { feature: 'Create new', values: ['✅', '✅'] },
+    { feature: 'Delete (from detail)', values: ['✅', '—'], note: 'admin-only' }
+  ]}
+/>

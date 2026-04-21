@@ -1,0 +1,8 @@
+---
+interface Props { name?: string }
+const { name } = Astro.props
+---
+
+<div class="human-block" data-name={name ?? 'default'}>
+  <slot />
+</div>

@@ -1,0 +1,971 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://manual-drawer.dev/schemas/ir.schema.json",
+  "title": "ManualIR",
+  "description": "manual-drawer의 중간 표현. 모든 분석 결과가 이 구조로 통합되며, 하위 모든 레이어(Author/Reviewer/Renderer)는 이 계약만 읽는다. 단일 파일(manual.ir.json) 또는 분할 저장(ir/index.json + ir/pages/{id}.json 등) 모두 지원.",
+  "type": "object",
+  "required": ["metadata", "env", "locales", "roles", "pages"],
+  "additionalProperties": false,
+  "properties": {
+    "metadata": { "$ref": "#/$defs/Metadata" },
+    "env": { "$ref": "#/$defs/EnvInfo" },
+    "locales": {
+      "type": "array",
+      "description": "매뉴얼이 출력될 locale 목록. 첫 번째가 기본. 앱의 i18n 설정에서 자동 추출되며 수동 추가 가능.",
+      "items": { "$ref": "#/$defs/Locale" },
+      "minItems": 1
+    },
+    "roles": {
+      "type": "array",
+      "description": "캡처·매뉴얼 분기의 기준이 되는 사용자 역할. 최소 1개. 익명 사용자만 있는 앱은 [{ id: 'anonymous' }] 한 개로.",
+      "items": { "$ref": "#/$defs/Role" },
+      "minItems": 1
+    },
+    "pages": {
+      "type": "array",
+      "description": "매뉴얼의 MD 파일 1:1 대응 단위. 라우트와 거의 일치하지만 라우트 파라미터 variant는 같은 페이지로 묶일 수 있다.",
+      "items": { "$ref": "#/$defs/Page" }
+    },
+    "tasks": {
+      "type": "array",
+      "description": "여러 단계로 구성된 사용자 작업. startPageId의 MD에 주로 실리고 다른 페이지에서 cross-reference.",
+      "items": { "$ref": "#/$defs/Task" },
+      "default": []
+    },
+    "components": {
+      "type": "array",
+      "description": "Vue SFC 카탈로그. 페이지를 구성하는 논리적 조각. 매뉴얼 본문에는 직접 노출되지 않지만 UIElement의 sourceLoc 해석에 쓰인다.",
+      "items": { "$ref": "#/$defs/Component" },
+      "default": []
+    },
+    "i18n": {
+      "type": "array",
+      "description": "i18n 키와 각 locale의 실제 렌더 문자열. 정적 AST(키 존재) + 런타임(실제 렌더 값) 결합.",
+      "items": { "$ref": "#/$defs/I18nEntry" },
+      "default": []
+    },
+    "apis": {
+      "type": "array",
+      "description": "감지된 API 엔드포인트. OpenAPI/GraphQL/tRPC 스키마 또는 AST/네트워크 트레이스에서 유래.",
+      "items": { "$ref": "#/$defs/ApiEndpoint" },
+      "default": []
+    },
+    "screenshots": {
+      "type": "array",
+      "description": "모든 스크린샷 메타데이터. 실제 이미지는 assets/screenshots/ 아래 저장.",
+      "items": { "$ref": "#/$defs/Screenshot" },
+      "default": []
+    },
+    "fixtures": {
+      "type": "array",
+      "description": "MSW 핸들러에 연결된 fixture 데이터 레지스트리. state matrix (empty/populated/error) 포함.",
+      "items": { "$ref": "#/$defs/Fixture" },
+      "default": []
+    },
+    "assumptions": {
+      "type": "array",
+      "description": "자동 감지가 불확실했거나 LLM이 추측한 값의 목록. 휴먼 리뷰 대상을 표시한다.",
+      "items": { "$ref": "#/$defs/Assumption" },
+      "default": []
+    }
+  },
+
+  "$defs": {
+    "LocalizedString": {
+      "type": "object",
+      "description": "locale 키를 가진 문자열 맵. 최소 기본 locale 하나는 포함.",
+      "patternProperties": {
+        "^[a-z]{2}(-[A-Z]{2})?$": { "type": "string" }
+      },
+      "additionalProperties": false,
+      "minProperties": 1
+    },
+
+    "SourceLoc": {
+      "type": "object",
+      "description": "소스 코드 위치. Vite 플러그인이 런타임에 주입하는 data-source-loc 값과 일치.",
+      "required": ["file", "line"],
+      "additionalProperties": false,
+      "properties": {
+        "file": { "type": "string", "description": "프로젝트 루트 기준 상대 경로" },
+        "line": { "type": "integer", "minimum": 1 },
+        "col": { "type": "integer", "minimum": 1 },
+        "componentName": { "type": "string", "description": "포함 컴포넌트 이름(PascalCase)" }
+      }
+    },
+
+    "Metadata": {
+      "type": "object",
+      "required": ["schemaVersion", "toolVersion", "generatedAt", "projectRoot"],
+      "additionalProperties": false,
+      "properties": {
+        "schemaVersion": {
+          "type": "string",
+          "pattern": "^\\d+\\.\\d+\\.\\d+$",
+          "description": "이 IR 스키마의 버전. 호환성 판단용."
+        },
+        "toolVersion": { "type": "string", "description": "manual-drawer 도구 버전" },
+        "generatedAt": { "type": "string", "format": "date-time" },
+        "sourceCommit": { "type": "string", "description": "분석 시점의 git commit SHA (있으면)" },
+        "projectRoot": { "type": "string", "description": "분석 대상 프로젝트 루트 경로" },
+        "totalContentHash": {
+          "type": "string",
+          "description": "소스 파일 전체의 집계 해시. 증분 갱신 판단용. (hex)"
+        },
+        "splitMode": {
+          "type": "boolean",
+          "default": false,
+          "description": "true면 이 IR은 index이고 pages/components 등은 별도 파일에 분할 저장됨."
+        }
+      }
+    },
+
+    "EnvInfo": {
+      "type": "object",
+      "description": "Detector 결과. 후속 레이어가 프레임워크 분기를 결정할 때 참조.",
+      "required": [
+        "framework",
+        "frameworkVersion",
+        "metaFramework",
+        "metaFrameworkVersion",
+        "bundler",
+        "bundlerVersion",
+        "stateManagement",
+        "i18nLibrary",
+        "i18nStrategy",
+        "testFrameworks",
+        "packageManager",
+        "typescript",
+        "monorepo",
+        "apiSchemaSources",
+        "captureMode"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "framework": {
+          "type": "string",
+          "enum": ["vue", "react", "svelte", "solid", "angular", "unknown"]
+        },
+        "frameworkVersion": { "type": "string", "description": "semver" },
+        "metaFramework": {
+          "type": ["string", "null"],
+          "enum": ["nuxt", "next", "remix", "sveltekit", "astro", null]
+        },
+        "metaFrameworkVersion": { "type": ["string", "null"] },
+        "bundler": {
+          "type": "string",
+          "enum": ["vite", "webpack", "rollup", "rspack", "turbopack", "unknown"]
+        },
+        "bundlerVersion": { "type": ["string", "null"] },
+        "stateManagement": {
+          "type": ["string", "null"],
+          "enum": ["pinia", "vuex", "redux", "zustand", "jotai", "mobx", "none", null]
+        },
+        "i18nLibrary": {
+          "type": ["string", "null"],
+          "enum": ["vue-i18n", "@nuxtjs/i18n", "react-intl", "i18next", "lingui", "none", null]
+        },
+        "i18nStrategy": {
+          "type": ["string", "null"],
+          "enum": ["prefix", "prefix_except_default", "no_prefix", "domain", null],
+          "description": "다국어 라우팅 전략. @nuxtjs/i18n 설정에서 추출."
+        },
+        "testFrameworks": {
+          "type": "array",
+          "description": "E2E task 발견용. cypress, playwright, vitest-browser 등.",
+          "items": {
+            "type": "string",
+            "enum": ["cypress", "playwright", "nightwatch", "vitest", "jest", "testing-library"]
+          },
+          "default": []
+        },
+        "packageManager": {
+          "type": "string",
+          "enum": ["npm", "pnpm", "yarn", "bun", "unknown"]
+        },
+        "typescript": { "type": "boolean" },
+        "monorepo": {
+          "type": "object",
+          "description": "모노레포 감지 결과. 감지 안 됐으면 kind: 'none'.",
+          "required": ["kind", "appEntry"],
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "type": "string",
+              "enum": ["none", "pnpm-workspaces", "npm-workspaces", "yarn-workspaces", "nx", "turborepo", "lerna"]
+            },
+            "appEntry": {
+              "type": ["string", "null"],
+              "description": "모노레포 내 분석 대상 앱의 상대 경로"
+            }
+          }
+        },
+        "apiSchemaSources": {
+          "type": "array",
+          "description": "발견된 API 스키마 파일들. MSW 핸들러 생성의 1순위 입력.",
+          "items": {
+            "type": "object",
+            "required": ["kind", "path"],
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": ["openapi", "swagger", "graphql", "trpc", "json-schema"]
+              },
+              "path": { "type": "string" },
+              "version": { "type": ["string", "null"] }
+            }
+          },
+          "default": []
+        },
+        "captureMode": {
+          "type": "string",
+          "enum": ["preview", "dev", "build-preview"],
+          "default": "build-preview",
+          "description": "Playwright가 붙는 대상. 기본은 vite build 후 preview로 결정론 보장."
+        }
+      }
+    },
+
+    "Locale": {
+      "type": "object",
+      "required": ["code"],
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "type": "string",
+          "pattern": "^[a-z]{2}(-[A-Z]{2})?$",
+          "description": "BCP 47 subset (ko, en, en-US 등)"
+        },
+        "name": { "type": "string", "description": "휴먼이 읽는 이름 (한국어, English 등)" },
+        "isDefault": { "type": "boolean", "default": false },
+        "rtl": { "type": "boolean", "default": false }
+      }
+    },
+
+    "Role": {
+      "type": "object",
+      "required": ["id"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
+        "name": { "$ref": "#/$defs/LocalizedString" },
+        "description": { "$ref": "#/$defs/LocalizedString" },
+        "permissions": {
+          "type": "array",
+          "description": "자유 형식 권한 태그. 앱 내부의 role 체계와 매핑하기 위한 용도.",
+          "items": { "type": "string" },
+          "default": []
+        },
+        "storageStatePath": {
+          "type": ["string", "null"],
+          "description": "Playwright storageState JSON 파일 경로. 로그인 상태 재사용."
+        },
+        "credentialsRef": {
+          "type": ["string", "null"],
+          "description": "env var 이름(예: MANUAL_ADMIN_CREDENTIALS). 자격증명 자체는 IR에 절대 담지 않는다."
+        },
+        "isAnonymous": { "type": "boolean", "default": false }
+      }
+    },
+
+    "Page": {
+      "type": "object",
+      "required": ["id", "route", "title", "rolesAvailable", "contentHash"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "파일 경로 기반 안정 식별자. 예: 'users.[id]' → 'users-id-detail'"
+        },
+        "route": { "$ref": "#/$defs/Route" },
+        "sourceFiles": {
+          "type": "array",
+          "description": "이 라우트를 구성하는 컴포넌트 파일들. Nuxt는 pages/ + layouts/ + middleware, SPA는 라우트 import 체인.",
+          "items": { "type": "string" },
+          "default": []
+        },
+        "title": {
+          "type": "object",
+          "required": ["source", "value"],
+          "properties": {
+            "source": {
+              "type": "string",
+              "enum": ["heading", "route", "document", "i18n", "llm", "human"],
+              "description": "제목의 출처. human이 가장 신뢰, llm은 assumption으로 플래그됨."
+            },
+            "value": { "$ref": "#/$defs/LocalizedString" }
+          }
+        },
+        "description": {
+          "type": "object",
+          "description": "이 페이지의 목적을 설명하는 요약. LLM 생성 가능. 매뉴얼 MD의 첫 문단이 됨.",
+          "properties": {
+            "source": { "type": "string", "enum": ["llm", "human", "heading"] },
+            "value": { "$ref": "#/$defs/LocalizedString" }
+          }
+        },
+        "rolesAvailable": {
+          "type": "array",
+          "description": "이 페이지에 접근 가능한 role 목록",
+          "items": { "type": "string" }
+        },
+        "preconditions": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/Precondition" },
+          "default": []
+        },
+        "uiInventory": {
+          "type": "array",
+          "description": "이 페이지의 인터랙티브 UI 요소 목록. source-loc 기준으로 안정적.",
+          "items": { "$ref": "#/$defs/UIElement" },
+          "default": []
+        },
+        "taskIds": {
+          "type": "array",
+          "description": "이 페이지에서 '시작'되는 task 목록 (MD에 본문으로 실림)",
+          "items": { "type": "string" },
+          "default": []
+        },
+        "referencedByTaskIds": {
+          "type": "array",
+          "description": "이 페이지를 경유하지만 다른 페이지에서 시작된 task 목록 (cross-reference로만 언급)",
+          "items": { "type": "string" },
+          "default": []
+        },
+        "subStates": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/SubState" },
+          "default": []
+        },
+        "navigation": {
+          "type": "object",
+          "description": "라우트 그래프 엣지. 매뉴얼의 '이전/다음' 링크 생성용.",
+          "properties": {
+            "incoming": { "type": "array", "items": { "type": "string" }, "default": [] },
+            "outgoing": { "type": "array", "items": { "type": "string" }, "default": [] }
+          }
+        },
+        "apiIds": {
+          "type": "array",
+          "description": "이 페이지가 호출하는 API endpoint id들",
+          "items": { "type": "string" },
+          "default": []
+        },
+        "screenshotIds": {
+          "type": "array",
+          "description": "이 페이지에 속한 스크린샷 id들 (role × locale × state 조합)",
+          "items": { "type": "string" },
+          "default": []
+        },
+        "contentHash": {
+          "type": "string",
+          "description": "sourceFiles + 주요 의존성의 집계 해시. 변경 감지용."
+        },
+        "mdPath": {
+          "type": "string",
+          "description": "출력 MD 파일 경로 (locale별 변환은 Renderer가 처리)"
+        },
+        "llmAuthored": {
+          "type": "boolean",
+          "default": false,
+          "description": "본문 산문이 LLM으로 생성됐는지. true면 휴먼 리뷰 대상."
+        },
+        "excludeFromManual": {
+          "type": "boolean",
+          "default": false,
+          "description": "manual.config.ts의 exclude 규칙에 걸렸거나 디버그 라우트."
+        }
+      }
+    },
+
+    "Route": {
+      "type": "object",
+      "required": ["pattern"],
+      "additionalProperties": false,
+      "properties": {
+        "pattern": {
+          "type": "string",
+          "description": "라우트 패턴. SPA: '/users/:id', Nuxt: '/users/[id]' → 정규화해서 :id 형식으로."
+        },
+        "params": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/ParamSpec" },
+          "default": []
+        },
+        "matches": {
+          "type": "string",
+          "enum": ["exact", "prefix", "regex"],
+          "default": "exact"
+        },
+        "middleware": {
+          "type": "array",
+          "description": "Nuxt의 middleware 체인 또는 SPA의 beforeEach 가드에서 추출",
+          "items": { "type": "string" },
+          "default": []
+        },
+        "layout": { "type": ["string", "null"], "description": "Nuxt layout 이름" },
+        "isCatchAll": { "type": "boolean", "default": false },
+        "localePrefix": {
+          "type": ["string", "null"],
+          "description": "i18n 라우팅이 있으면 'ko', 'en' 등. 없으면 null."
+        }
+      }
+    },
+
+    "ParamSpec": {
+      "type": "object",
+      "required": ["name"],
+      "additionalProperties": false,
+      "properties": {
+        "name": { "type": "string" },
+        "type": {
+          "type": "string",
+          "enum": ["string", "number", "uuid", "slug", "unknown"],
+          "default": "unknown"
+        },
+        "required": { "type": "boolean", "default": true },
+        "example": { "type": ["string", "number"], "description": "캡처 시 사용할 예시 값" },
+        "description": { "$ref": "#/$defs/LocalizedString" }
+      }
+    },
+
+    "Precondition": {
+      "type": "object",
+      "required": ["kind", "description"],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": ["auth", "role", "feature-flag", "state", "navigation", "data"]
+        },
+        "description": { "$ref": "#/$defs/LocalizedString" },
+        "satisfiedBy": {
+          "type": "object",
+          "description": "이 precondition을 만족시키는 참조 (role id, task id, flag 이름 등)",
+          "properties": {
+            "type": {
+              "type": "string",
+              "enum": ["role", "task", "flag", "fixture"]
+            },
+            "id": { "type": "string" }
+          }
+        },
+        "strict": {
+          "type": "boolean",
+          "default": true,
+          "description": "false면 매뉴얼에 '권장되지만 필수 아님'으로 표기"
+        }
+      }
+    },
+
+    "UIElement": {
+      "type": "object",
+      "required": ["id", "sourceLoc", "role"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "description": "페이지 내 안정 식별자. sourceLoc 기반 해시." },
+        "sourceLoc": { "$ref": "#/$defs/SourceLoc" },
+        "role": {
+          "type": "string",
+          "description": "ARIA role 기반 분류 (+ 자주 쓰는 Vue UI 패턴)",
+          "enum": [
+            "button", "link", "input", "textarea", "select", "checkbox", "radio",
+            "form", "image", "heading", "region", "navigation", "main", "search",
+            "menu", "menuitem", "tab", "tabpanel", "dialog", "alertdialog", "tooltip",
+            "list", "listitem", "table", "row", "cell", "progressbar", "switch",
+            "combobox", "listbox", "option", "tree", "treeitem", "slider", "spinbutton",
+            "separator", "status", "alert", "banner", "contentinfo", "complementary",
+            "custom"
+          ]
+        },
+        "accessibleName": {
+          "type": "object",
+          "required": ["source", "value"],
+          "properties": {
+            "source": {
+              "type": "string",
+              "enum": ["aria-label", "aria-labelledby", "label", "i18n", "text", "placeholder", "alt", "llm"]
+            },
+            "value": { "$ref": "#/$defs/LocalizedString" },
+            "i18nKey": { "type": ["string", "null"] }
+          }
+        },
+        "actionType": {
+          "type": ["string", "null"],
+          "enum": [
+            "submit", "reset", "navigate", "open", "close", "toggle", "select",
+            "create", "delete", "edit", "save", "cancel", "confirm", "upload",
+            "download", "search", "filter", "sort", "custom", null
+          ]
+        },
+        "navigatesTo": {
+          "type": "object",
+          "description": "버튼/링크가 어디로 이동하는지. 내부는 pageId, 외부는 url.",
+          "properties": {
+            "pageId": { "type": ["string", "null"] },
+            "url": { "type": ["string", "null"] },
+            "opensSubStateId": { "type": ["string", "null"] }
+          }
+        },
+        "boundState": {
+          "type": "object",
+          "description": "이 요소가 어떤 상태를 제어/표시하는지. Pinia store·props·composable 추적 결과.",
+          "properties": {
+            "piniaStore": { "type": ["string", "null"] },
+            "piniaField": { "type": ["string", "null"] },
+            "prop": { "type": ["string", "null"] }
+          }
+        },
+        "validation": {
+          "type": "object",
+          "description": "폼 요소인 경우의 유효성 스키마. Zod/Yup/VeeValidate에서 추출.",
+          "properties": {
+            "schema": { "type": "string", "description": "JSON Schema 직렬화본" },
+            "library": {
+              "type": "string",
+              "enum": ["zod", "yup", "vee-validate", "valibot", "ajv", "custom"]
+            },
+            "required": { "type": "boolean", "default": false }
+          }
+        },
+        "triggersApiIds": {
+          "type": "array",
+          "description": "이 요소를 조작했을 때 발생하는 API 호출들",
+          "items": { "type": "string" },
+          "default": []
+        }
+      }
+    },
+
+    "SubState": {
+      "type": "object",
+      "description": "URL이 바뀌지 않는 페이지 내 상태 (모달, 드로어, 탭, ?query=). 별도 MD 파일로 분리되지 않고 부모 페이지 MD에 포함.",
+      "required": ["id", "kind"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string" },
+        "kind": {
+          "type": "string",
+          "enum": ["modal", "drawer", "dialog", "tab", "query-tab", "expand", "step"]
+        },
+        "triggerUIElementId": {
+          "type": ["string", "null"],
+          "description": "이 sub-state를 여는 UI 요소"
+        },
+        "title": { "$ref": "#/$defs/LocalizedString" },
+        "uiInventory": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/UIElement" },
+          "default": []
+        },
+        "screenshotIds": {
+          "type": "array",
+          "items": { "type": "string" },
+          "default": []
+        },
+        "queryParam": {
+          "type": ["string", "null"],
+          "description": "query-tab 유형일 때의 쿼리 키 (예: 'tab')"
+        }
+      }
+    },
+
+    "Task": {
+      "type": "object",
+      "required": ["id", "humanName", "source", "confidence", "steps", "startPageId"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
+        "humanName": { "$ref": "#/$defs/LocalizedString" },
+        "description": { "$ref": "#/$defs/LocalizedString" },
+        "source": {
+          "type": "string",
+          "enum": ["e2e", "pinia", "form", "api-cluster", "manual", "llm"],
+          "description": "이 task가 어디서 발견됐는지. e2e가 가장 신뢰, llm이 가장 assumption."
+        },
+        "confidence": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "교차검증 소스 개수 비례. 0.5 미만이면 assumption으로 플래그."
+        },
+        "steps": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/TaskStep" },
+          "minItems": 1
+        },
+        "startPageId": { "type": "string", "description": "매뉴얼 본문이 실릴 페이지" },
+        "endPageId": { "type": ["string", "null"], "description": "완료 후 도달 페이지" },
+        "referencedPageIds": {
+          "type": "array",
+          "items": { "type": "string" },
+          "default": []
+        },
+        "rolesRequired": {
+          "type": "array",
+          "items": { "type": "string" },
+          "default": []
+        },
+        "preconditions": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/Precondition" },
+          "default": []
+        },
+        "tags": {
+          "type": "array",
+          "items": { "type": "string" },
+          "default": []
+        },
+        "estimatedDuration": {
+          "type": ["integer", "null"],
+          "description": "예상 소요 초. E2E 테스트 실행 시간에서 유추."
+        }
+      }
+    },
+
+    "TaskStep": {
+      "type": "object",
+      "required": ["order", "kind", "description", "pageId"],
+      "additionalProperties": false,
+      "properties": {
+        "order": { "type": "integer", "minimum": 1 },
+        "kind": {
+          "type": "string",
+          "enum": ["navigate", "interact", "input", "wait", "verify", "decision"]
+        },
+        "description": { "$ref": "#/$defs/LocalizedString" },
+        "pageId": { "type": "string" },
+        "subStateId": { "type": ["string", "null"] },
+        "uiElementId": { "type": ["string", "null"] },
+        "inputValue": {
+          "description": "input 단계에서 예시로 보여줄 값. PII 주의.",
+          "type": ["string", "number", "boolean", "null"]
+        },
+        "expectedOutcome": { "$ref": "#/$defs/LocalizedString" },
+        "screenshotId": { "type": ["string", "null"] },
+        "alternativeBranches": {
+          "type": "array",
+          "description": "이 단계에서 분기 가능한 경우 (예: '실패 시 에러 처리')",
+          "items": {
+            "type": "object",
+            "properties": {
+              "condition": { "$ref": "#/$defs/LocalizedString" },
+              "nextStepOrder": { "type": "integer" }
+            }
+          },
+          "default": []
+        }
+      }
+    },
+
+    "Component": {
+      "type": "object",
+      "required": ["id", "name", "filePath", "kind"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "filePath": { "type": "string" },
+        "kind": {
+          "type": "string",
+          "enum": ["page", "layout", "component", "composable", "store", "middleware", "plugin"]
+        },
+        "props": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/PropDef" },
+          "default": []
+        },
+        "events": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/EventDef" },
+          "default": []
+        },
+        "slots": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/SlotDef" },
+          "default": []
+        },
+        "scriptKind": {
+          "type": "string",
+          "enum": ["setup", "options", "class", "functional"],
+          "description": "Vue 스크립트 유형"
+        },
+        "usedByPageIds": {
+          "type": "array",
+          "items": { "type": "string" },
+          "default": []
+        },
+        "usedByComponentIds": {
+          "type": "array",
+          "items": { "type": "string" },
+          "default": []
+        },
+        "i18nKeysUsed": {
+          "type": "array",
+          "items": { "type": "string" },
+          "default": []
+        }
+      }
+    },
+
+    "PropDef": {
+      "type": "object",
+      "required": ["name"],
+      "additionalProperties": false,
+      "properties": {
+        "name": { "type": "string" },
+        "type": { "type": "string" },
+        "required": { "type": "boolean", "default": false },
+        "default": {
+          "description": "기본값. JSON 스칼라 또는 직렬화된 표현.",
+          "type": ["string", "number", "boolean", "null"]
+        },
+        "description": { "$ref": "#/$defs/LocalizedString" }
+      }
+    },
+
+    "EventDef": {
+      "type": "object",
+      "required": ["name"],
+      "additionalProperties": false,
+      "properties": {
+        "name": { "type": "string" },
+        "payloadType": { "type": ["string", "null"] },
+        "description": { "$ref": "#/$defs/LocalizedString" }
+      }
+    },
+
+    "SlotDef": {
+      "type": "object",
+      "required": ["name"],
+      "additionalProperties": false,
+      "properties": {
+        "name": { "type": "string", "description": "기본 슬롯이면 'default'" },
+        "scopedProps": { "type": "array", "items": { "type": "string" }, "default": [] },
+        "description": { "$ref": "#/$defs/LocalizedString" }
+      }
+    },
+
+    "I18nEntry": {
+      "type": "object",
+      "required": ["key", "translations"],
+      "additionalProperties": false,
+      "properties": {
+        "key": { "type": "string", "description": "예: 'user.greeting'" },
+        "namespace": { "type": ["string", "null"] },
+        "translations": {
+          "type": "object",
+          "description": "locale 코드 → 번역 문자열. 누락된 locale은 fallback 대상.",
+          "patternProperties": {
+            "^[a-z]{2}(-[A-Z]{2})?$": { "type": "string" }
+          }
+        },
+        "hasInterpolation": { "type": "boolean", "default": false },
+        "interpolationVars": {
+          "type": "array",
+          "items": { "type": "string" },
+          "default": []
+        },
+        "pluralization": { "type": "boolean", "default": false },
+        "usedIn": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/SourceLoc" },
+          "default": []
+        },
+        "missingLocales": {
+          "type": "array",
+          "description": "translations에 빠진 locale 코드. 매뉴얼 빌드 시 경고.",
+          "items": { "type": "string" },
+          "default": []
+        }
+      }
+    },
+
+    "ApiEndpoint": {
+      "type": "object",
+      "required": ["id", "method", "path", "source"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string" },
+        "method": {
+          "type": "string",
+          "enum": ["GET", "POST", "PUT", "PATCH", "DELETE", "HEAD", "OPTIONS"]
+        },
+        "path": { "type": "string", "description": "예: '/api/users/:id'" },
+        "params": { "type": "array", "items": { "$ref": "#/$defs/ParamSpec" }, "default": [] },
+        "queryParams": { "type": "array", "items": { "$ref": "#/$defs/ParamSpec" }, "default": [] },
+        "requestSchema": {
+          "description": "JSON Schema 객체 그대로 임베드",
+          "type": ["object", "null"]
+        },
+        "responseSchema": {
+          "type": ["object", "null"]
+        },
+        "usedByPageIds": {
+          "type": "array",
+          "items": { "type": "string" },
+          "default": []
+        },
+        "fixtureIds": {
+          "type": "array",
+          "description": "이 endpoint에 연결된 fixture (state별)",
+          "items": { "type": "string" },
+          "default": []
+        },
+        "source": {
+          "type": "string",
+          "enum": ["openapi", "graphql", "trpc", "ast-scan", "network-trace"]
+        },
+        "authRequired": { "type": "boolean", "default": false },
+        "description": { "$ref": "#/$defs/LocalizedString" }
+      }
+    },
+
+    "Fixture": {
+      "type": "object",
+      "required": ["id", "apiId", "state", "path"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string" },
+        "apiId": { "type": "string", "description": "연결된 ApiEndpoint id" },
+        "state": {
+          "type": "string",
+          "enum": ["empty", "populated", "error", "loading", "custom"],
+          "description": "이 fixture가 시뮬레이션하는 상태"
+        },
+        "customStateName": { "type": ["string", "null"] },
+        "path": { "type": "string", "description": "fixtures/ 이하 상대 경로" },
+        "source": {
+          "type": "string",
+          "enum": ["schema-derived", "ast-inferred", "llm-generated", "human-edited"]
+        },
+        "status": {
+          "type": "integer",
+          "default": 200,
+          "description": "HTTP 상태 (error 상태 구분용)"
+        },
+        "delay": {
+          "type": ["integer", "null"],
+          "description": "응답 지연 ms. loading 상태 캡처용."
+        },
+        "humanLocked": {
+          "type": "boolean",
+          "default": false,
+          "description": "true면 자동 재생성 시 건드리지 않음"
+        }
+      }
+    },
+
+    "Screenshot": {
+      "type": "object",
+      "required": ["id", "pageId", "roleId", "locale", "state", "path", "capturedAt"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string" },
+        "pageId": { "type": "string" },
+        "subStateId": { "type": ["string", "null"] },
+        "roleId": { "type": "string" },
+        "locale": { "type": "string" },
+        "state": {
+          "type": "string",
+          "enum": ["empty", "populated", "error", "loading", "custom"]
+        },
+        "customStateName": { "type": ["string", "null"] },
+        "viewport": {
+          "type": "object",
+          "required": ["width", "height"],
+          "properties": {
+            "width": { "type": "integer" },
+            "height": { "type": "integer" },
+            "deviceScaleFactor": { "type": "number", "default": 1 },
+            "isMobile": { "type": "boolean", "default": false }
+          }
+        },
+        "path": { "type": "string", "description": "assets/screenshots/ 이하 상대 경로" },
+        "format": { "type": "string", "enum": ["png", "webp", "jpg"], "default": "png" },
+        "annotations": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/Annotation" },
+          "default": []
+        },
+        "capturedAt": { "type": "string", "format": "date-time" },
+        "sourceHash": {
+          "type": "string",
+          "description": "캡처 시점의 관련 소스 해시. 변경 시 재캡처 필요."
+        },
+        "fileHash": {
+          "type": "string",
+          "description": "이미지 파일 자체의 해시. diff 판단용."
+        }
+      }
+    },
+
+    "Annotation": {
+      "type": "object",
+      "required": ["uiElementId", "box"],
+      "additionalProperties": false,
+      "properties": {
+        "uiElementId": { "type": "string" },
+        "box": {
+          "type": "object",
+          "required": ["x", "y", "width", "height"],
+          "properties": {
+            "x": { "type": "number" },
+            "y": { "type": "number" },
+            "width": { "type": "number" },
+            "height": { "type": "number" }
+          }
+        },
+        "label": { "$ref": "#/$defs/LocalizedString" },
+        "kind": {
+          "type": "string",
+          "enum": ["highlight", "step-number", "callout", "redact"],
+          "default": "highlight"
+        },
+        "stepOrder": { "type": ["integer", "null"], "description": "task step과 연결 시 번호" }
+      }
+    },
+
+    "Assumption": {
+      "type": "object",
+      "description": "자동 추출이 불확실한 지점. 휴먼 리뷰 표적.",
+      "required": ["id", "kind", "subject", "description", "confidence"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string" },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "task-name", "task-steps", "page-title", "page-description",
+            "precondition", "role-mapping", "i18n-fallback", "route-purpose",
+            "ui-label", "api-purpose", "fixture-data", "screenshot-annotation"
+          ]
+        },
+        "subject": {
+          "type": "object",
+          "required": ["type", "id"],
+          "properties": {
+            "type": {
+              "type": "string",
+              "enum": ["page", "task", "ui", "role", "api", "i18n", "fixture", "screenshot"]
+            },
+            "id": { "type": "string" }
+          }
+        },
+        "description": { "type": "string", "description": "왜 assumption인지 설명 (영어 고정, 리뷰어가 읽음)" },
+        "suggestedValue": {
+          "description": "LLM이 추측한 값. 휴먼이 그대로 승인 가능.",
+          "type": ["string", "object", "array", "number", "boolean", "null"]
+        },
+        "confidence": { "type": "number", "minimum": 0, "maximum": 1 },
+        "reviewStatus": {
+          "type": "string",
+          "enum": ["pending", "approved", "modified", "rejected"],
+          "default": "pending"
+        },
+        "reviewedBy": { "type": ["string", "null"] },
+        "reviewedAt": { "type": ["string", "null"], "format": "date-time" }
+      }
+    }
+  }
+}

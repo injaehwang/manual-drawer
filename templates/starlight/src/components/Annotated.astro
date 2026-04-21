@@ -1,0 +1,21 @@
+---
+interface Marker { x: number; y: number; label: string }
+interface Props { image: string; alt?: string; markers: Marker[] }
+const { image, alt = '', markers } = Astro.props
+---
+
+<div class="annotated">
+  <div class="annotated-img">
+    <img src={image} alt={alt} />
+    {markers.map((m, i) => (
+      <span
+        class="annotated-marker"
+        style={`left: calc(${m.x}% - 14px); top: calc(${m.y}% - 14px);`}
+        aria-label={`주석 ${i + 1}: ${m.label}`}
+      >{i + 1}</span>
+    ))}
+  </div>
+  <ol>
+    {markers.map((m) => <li>{m.label}</li>)}
+  </ol>
+</div>

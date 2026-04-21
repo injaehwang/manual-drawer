@@ -1,0 +1,19 @@
+---
+interface Props {
+  screenshot: string
+  alt?: string
+  role?: string
+  locale?: string
+  state?: string
+}
+const { screenshot, alt = '', role, locale, state } = Astro.props
+---
+
+<figure class="page-hero">
+  <img src={screenshot} alt={alt} />
+  <figcaption class="meta">
+    {role && <span>역할: {role}</span>}
+    {locale && <span>언어: {locale}</span>}
+    {state && <span>상태: {state}</span>}
+  </figcaption>
+</figure>

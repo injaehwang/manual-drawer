@@ -1,0 +1,20 @@
+---
+/**
+ * 사람이 자유롭게 편집하는 영역의 시각 표식.
+ * MDX 소스에는 <!-- manual:human-block name="..." --> 마커로 감싸지며,
+ * Renderer가 그 범위의 markdown을 이 컴포넌트로 래핑한다.
+ *
+ * 사용 (소스에서는 주석 마커를 쓰지만 데모용):
+ * <HumanBlock name="추가 안내">
+ *   여기는 사람이 쓴 문장. 재생성 시 보존됨.
+ * </HumanBlock>
+ */
+interface Props {
+  name?: string
+}
+const { name } = Astro.props
+---
+
+<div class="human-block" data-name={name ?? 'default'}>
+  <slot />
+</div>

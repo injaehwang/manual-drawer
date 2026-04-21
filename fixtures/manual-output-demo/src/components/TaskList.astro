@@ -1,0 +1,28 @@
+---
+/**
+ * 페이지에서 시작되는 task들의 카드 리스트.
+ *
+ * 사용:
+ * <TaskList tasks={[
+ *   { href: '/ko/tasks/create-project', name: '새 프로젝트 만들기', desc: '프로젝트 생성 폼을 채우고 제출합니다' }
+ * ]} />
+ */
+interface Task {
+  href: string
+  name: string
+  desc?: string
+}
+interface Props {
+  tasks: Task[]
+}
+const { tasks } = Astro.props
+---
+
+<div class="task-list">
+  {tasks.map((t) => (
+    <a href={t.href}>
+      <div class="task-name">→ {t.name}</div>
+      {t.desc && <div class="task-desc">{t.desc}</div>}
+    </a>
+  ))}
+</div>

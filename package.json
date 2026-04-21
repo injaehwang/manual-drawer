@@ -1,0 +1,90 @@
+{
+  "name": "manual-drawer",
+  "version": "0.0.1",
+  "description": "Vue/Nuxt 앱의 소스 + 런타임을 분석해 최종 사용자 매뉴얼을 자동 생성하는 도구",
+  "keywords": [
+    "manual",
+    "documentation",
+    "vue",
+    "nuxt",
+    "automation",
+    "codegen"
+  ],
+  "homepage": "https://github.com/injaehwang/manual-drawer#readme",
+  "bugs": {
+    "url": "https://github.com/injaehwang/manual-drawer/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/injaehwang/manual-drawer.git"
+  },
+  "license": "MIT",
+  "author": "injaehwang",
+  "type": "module",
+  "bin": {
+    "manual": "./bin/manual.mjs",
+    "manual-drawer": "./bin/manual.mjs"
+  },
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./schema": {
+      "types": "./dist/schema/index.d.ts",
+      "import": "./dist/schema/index.js"
+    },
+    "./schema/ir.json": "./schemas/ir.schema.json",
+    "./detector": {
+      "types": "./dist/detector/index.d.ts",
+      "import": "./dist/detector/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "bin",
+    "dist",
+    "schemas",
+    "templates",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "build": "npm run gen:types && tsc -p tsconfig.build.json",
+    "dev": "tsc -p tsconfig.build.json --watch",
+    "gen:types": "node scripts/gen-types.mjs",
+    "clean": "node -e \"require('node:fs').rmSync('dist',{recursive:true,force:true})\"",
+    "prepare": "npm run build",
+    "prepublishOnly": "npm run clean && npm run build",
+    "typecheck": "tsc --noEmit",
+    "test": "echo \"no tests yet\" && exit 0",
+    "cli": "node bin/manual.mjs"
+  },
+  "dependencies": {
+    "@vue/compiler-sfc": "^3.5.32",
+    "ajv": "^8.17.1",
+    "ajv-formats": "^3.0.1",
+    "commander": "^12.1.0",
+    "fast-glob": "^3.3.3",
+    "jiti": "^2.6.1",
+    "picocolors": "^1.1.1",
+    "playwright": "^1.59.1",
+    "semver": "^7.6.3",
+    "vue-docgen-api": "^4.79.2"
+  },
+  "devDependencies": {
+    "@types/node": "^22.9.0",
+    "@types/semver": "^7.5.8",
+    "json-schema-to-typescript": "^15.0.3",
+    "typescript": "^5.6.3"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

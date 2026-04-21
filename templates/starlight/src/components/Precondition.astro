@@ -1,0 +1,23 @@
+---
+interface Item { kind: string; description: string }
+interface Props { items: Item[] }
+const { items } = Astro.props
+
+const ICONS: Record<string, string> = {
+  auth: '🔒',
+  role: '👤',
+  'feature-flag': '🚩',
+  state: '📦',
+  navigation: '🧭',
+  data: '💾'
+}
+---
+
+<ul class="precondition-list">
+  {items.map((it) => (
+    <li>
+      <span aria-hidden>{ICONS[it.kind] ?? '•'} </span>
+      {it.description}
+    </li>
+  ))}
+</ul>

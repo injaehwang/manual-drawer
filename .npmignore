@@ -1,0 +1,12 @@
+# npm publish는 package.json의 "files"를 기준으로 함.
+# 이 파일은 safety net 용도.
+
+src/
+scripts/
+fixtures/
+vscode-ext/
+.github/
+.gitignore
+tsconfig*.json
+*.test.ts
+*.tsbuildinfo

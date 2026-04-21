@@ -1,0 +1,176 @@
+:root {
+  --sl-font: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, system-ui,
+    Roboto, 'Helvetica Neue', 'Segoe UI', 'Apple SD Gothic Neo', sans-serif;
+}
+
+/* Manual-drawer 전용 스타일 */
+
+.page-hero {
+  border-radius: 8px;
+  overflow: hidden;
+  margin: 1.5rem 0 2rem;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+  border: 1px solid var(--sl-color-gray-5);
+}
+.page-hero img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.page-hero .meta {
+  display: flex;
+  gap: 0.5rem;
+  padding: 0.75rem 1rem;
+  background: var(--sl-color-gray-6);
+  border-top: 1px solid var(--sl-color-gray-5);
+  font-size: 0.85rem;
+  color: var(--sl-color-gray-2);
+}
+.page-hero .meta span {
+  padding: 0.15rem 0.6rem;
+  border-radius: 999px;
+  background: var(--sl-color-gray-5);
+}
+
+.annotated {
+  margin: 1.5rem 0;
+}
+.annotated-img {
+  position: relative;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid var(--sl-color-gray-5);
+}
+.annotated-img img {
+  display: block;
+  width: 100%;
+}
+.annotated-marker {
+  position: absolute;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #ff3b30;
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 0.9rem;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+}
+.annotated ol {
+  margin-top: 1rem;
+  counter-reset: item;
+  list-style: none;
+  padding: 0;
+}
+.annotated ol li {
+  counter-increment: item;
+  padding: 0.5rem 0.75rem 0.5rem 2.5rem;
+  position: relative;
+  border-bottom: 1px solid var(--sl-color-gray-5);
+}
+.annotated ol li::before {
+  content: counter(item);
+  position: absolute;
+  left: 0.75rem;
+  top: 0.6rem;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #ff3b30;
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.state-variants {
+  margin: 1.5rem 0;
+}
+.state-variants-tabs {
+  display: flex;
+  gap: 0.25rem;
+  border-bottom: 1px solid var(--sl-color-gray-5);
+  margin-bottom: 1rem;
+}
+.state-variants-tabs button {
+  padding: 0.5rem 1rem;
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid transparent;
+  cursor: pointer;
+  color: var(--sl-color-gray-3);
+  font: inherit;
+}
+.state-variants-tabs button[aria-selected='true'] {
+  border-bottom-color: var(--sl-color-accent);
+  color: var(--sl-color-white);
+}
+.state-variants-panel {
+  display: none;
+}
+.state-variants-panel.active {
+  display: block;
+}
+.state-variants-panel img {
+  max-width: 100%;
+  border-radius: 8px;
+  border: 1px solid var(--sl-color-gray-5);
+}
+
+.role-matrix table {
+  width: 100%;
+}
+.role-matrix th:first-child,
+.role-matrix td:first-child {
+  font-weight: 600;
+}
+
+.task-list {
+  display: grid;
+  gap: 0.75rem;
+  margin: 1rem 0;
+}
+.task-list a {
+  display: block;
+  padding: 1rem 1.2rem;
+  background: var(--sl-color-gray-6);
+  border: 1px solid var(--sl-color-gray-5);
+  border-radius: 8px;
+  color: inherit;
+  text-decoration: none;
+  transition: transform 0.1s, box-shadow 0.1s;
+}
+.task-list a:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+.task-list .task-name {
+  font-weight: 600;
+  margin-bottom: 0.25rem;
+}
+.task-list .task-desc {
+  font-size: 0.9rem;
+  color: var(--sl-color-gray-2);
+}
+
+.human-block {
+  margin: 1.5rem 0;
+  padding: 1rem 1.2rem;
+  background: var(--sl-color-green-low, #ecfdf5);
+  border-left: 3px solid var(--sl-color-green, #10b981);
+  border-radius: 0 6px 6px 0;
+  font-size: 0.95rem;
+}
+.human-block::before {
+  content: '✍ 사람 편집 영역 (재생성 시 보존)';
+  display: block;
+  font-size: 0.75rem;
+  color: var(--sl-color-green, #10b981);
+  margin-bottom: 0.5rem;
+  font-weight: 600;
+}

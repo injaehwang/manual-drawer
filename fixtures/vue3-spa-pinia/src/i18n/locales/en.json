@@ -1,0 +1,98 @@
+{
+  "app": {
+    "title": "Project Tracker",
+    "logout": "Log out",
+    "loading": "Loading...",
+    "error": "An error occurred",
+    "retry": "Retry",
+    "cancel": "Cancel",
+    "confirm": "Confirm",
+    "save": "Save",
+    "delete": "Delete",
+    "edit": "Edit",
+    "back": "Back"
+  },
+  "nav": {
+    "home": "Dashboard",
+    "projects": "Projects",
+    "users": "Users",
+    "settings": "Settings"
+  },
+  "home": {
+    "title": "Dashboard",
+    "welcome": "Hello, {name}",
+    "summary": "You have {count} active projects",
+    "quickActions": "Quick actions"
+  },
+  "login": {
+    "title": "Log in",
+    "email": "Email",
+    "password": "Password",
+    "submit": "Log in",
+    "asAdmin": "Log in as admin (demo)",
+    "asMember": "Log in as member (demo)",
+    "errorInvalid": "Invalid email or password"
+  },
+  "projects": {
+    "title": "Projects",
+    "empty": "No projects yet",
+    "newButton": "New project",
+    "searchPlaceholder": "Search by project name",
+    "filterAll": "All",
+    "filterActive": "Active",
+    "filterArchived": "Archived",
+    "status": {
+      "active": "Active",
+      "archived": "Archived",
+      "planning": "Planning"
+    },
+    "new": {
+      "title": "Create new project",
+      "name": "Project name",
+      "description": "Description",
+      "submit": "Create",
+      "successMessage": "Project created"
+    },
+    "detail": {
+      "title": "Project details",
+      "tabOverview": "Overview",
+      "tabMembers": "Members",
+      "tabActivity": "Activity",
+      "memberCount": "{count} members",
+      "deleteConfirmTitle": "Delete project",
+      "deleteConfirmMessage": "Permanently delete {name}. This cannot be undone."
+    }
+  },
+  "users": {
+    "title": "User management",
+    "columnName": "Name",
+    "columnEmail": "Email",
+    "columnRole": "Role",
+    "columnActions": "Actions",
+    "roleAdmin": "Admin",
+    "roleMember": "Member",
+    "changeRole": "Change role",
+    "deleteUser": "Delete user"
+  },
+  "settings": {
+    "title": "Settings",
+    "profile": "Profile",
+    "displayName": "Display name",
+    "email": "Email",
+    "language": "Language",
+    "languageKorean": "한국어",
+    "languageEnglish": "English",
+    "saveSuccess": "Saved"
+  },
+  "notFound": {
+    "title": "Page not found",
+    "message": "The page you requested does not exist",
+    "goHome": "Go home"
+  },
+  "errors": {
+    "nameRequired": "Name is required",
+    "emailRequired": "Email is required",
+    "emailInvalid": "Invalid email format",
+    "passwordMin": "Password must be at least 8 characters"
+  }
+}

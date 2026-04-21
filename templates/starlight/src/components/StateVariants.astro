@@ -1,0 +1,39 @@
+---
+interface Variant { id: string; label: string; image: string; caption?: string }
+interface Props { variants: Variant[]; defaultId?: string }
+const { variants, defaultId = variants[0]?.id } = Astro.props
+const instanceId = `sv-${Math.random().toString(36).slice(2, 9)}`
+---
+
+<div class="state-variants" data-instance={instanceId}>
+  <div class="state-variants-tabs" role="tablist">
+    {variants.map((v) => (
+      <button type="button" role="tab" data-target={v.id} aria-selected={v.id === defaultId ? 'true' : 'false'}>
+        {v.label}
+      </button>
+    ))}
+  </div>
+  {variants.map((v) => (
+    <div class={`state-variants-panel${v.id === defaultId ? ' active' : ''}`} data-id={v.id} role="tabpanel">
+      <img src={v.image} alt={v.caption ?? v.label} />
+      {v.caption && <p>{v.caption}</p>}
+    </div>
+  ))}
+</div>
+
+<script is:inline define:vars={{ instanceId }}>
+  const root = document.querySelector(`[data-instance="${instanceId}"]`)
+  if (root) {
+    root.querySelectorAll('button[data-target]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const target = btn.getAttribute('data-target')
+        root.querySelectorAll('button[data-target]').forEach((b) => {
+          b.setAttribute('aria-selected', b.getAttribute('data-target') === target ? 'true' : 'false')
+        })
+        root.querySelectorAll('.state-variants-panel').forEach((p) => {
+          p.classList.toggle('active', p.getAttribute('data-id') === target)
+        })
+      })
+    })
+  }
+</script>

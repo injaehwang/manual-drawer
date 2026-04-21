@@ -1,0 +1,47 @@
+---
+/**
+ * 스크린샷 + 번호 매겨진 주석 오버레이.
+ *
+ * 사용:
+ * <Annotated
+ *   image="/screenshots/projects.svg"
+ *   alt="프로젝트 목록"
+ *   markers={[
+ *     { x: 40, y: 15, label: '검색창 — 이름·이메일 검색' },
+ *     { x: 75, y: 15, label: '역할 필터' },
+ *     { x: 92, y: 10, label: '추가 버튼' }
+ *   ]}
+ * />
+ *
+ * x/y는 이미지 좌상단 기준 퍼센트(0~100).
+ */
+interface Marker {
+  x: number
+  y: number
+  label: string
+}
+interface Props {
+  image: string
+  alt?: string
+  markers: Marker[]
+}
+const { image, alt = '', markers } = Astro.props
+---
+
+<div class="annotated">
+  <div class="annotated-img">
+    <img src={image} alt={alt} />
+    {markers.map((m, i) => (
+      <span
+        class="annotated-marker"
+        style={`left: calc(${m.x}% - 14px); top: calc(${m.y}% - 14px);`}
+        aria-label={`주석 ${i + 1}: ${m.label}`}
+      >
+        {i + 1}
+      </span>
+    ))}
+  </div>
+  <ol>
+    {markers.map((m) => <li>{m.label}</li>)}
+  </ol>
+</div>

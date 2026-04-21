@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 700" font-family="system-ui, sans-serif">
+  <rect width="1200" height="700" fill="#f5f5f7"/>
+  <rect x="0" y="0" width="1200" height="56" fill="#fff" stroke="#eee"/>
+  <text x="32" y="35" font-weight="700" font-size="16" fill="#1d1d1f">Project Tracker</text>
+  <text x="24" y="120" font-size="28" font-weight="700" fill="#1d1d1f">프로젝트 목록</text>
+  <rect x="24" y="220" width="1152" height="260" rx="8" fill="#fff"/>
+  <circle cx="600" cy="300" r="28" fill="#fee2e2"/>
+  <text x="600" y="310" text-anchor="middle" font-size="24" fill="#c00">!</text>
+  <text x="600" y="360" text-anchor="middle" font-size="16" fill="#c00">오류가 발생했습니다</text>
+  <rect x="545" y="390" width="110" height="36" rx="4" fill="#0066cc"/>
+  <text x="575" y="414" font-size="14" fill="#fff">다시 시도</text>
+</svg>

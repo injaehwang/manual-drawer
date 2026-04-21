@@ -1,0 +1,53 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Build output
+dist/
+*.tsbuildinfo
+
+# Test output
+coverage/
+.nyc_output/
+
+# Editor / OS
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Env
+.env
+.env.local
+.env.*.local
+
+# Runtime output from this tool (어느 위치든 — 본 패키지 + fixture 양쪽)
+**/manual/_generated/
+**/manual/site/
+**/manual/site-src/
+**/manual/assets/
+**/manual/author-cache/
+**/manual/ir/trace.json
+**/manual/ir/manual.ir.json
+**/.manual/
+
+# fixture가 자체 생성하는 빌드 산출물
+**/.astro/
+
+# Claude Code 워크스페이스 설정 (개인적)
+.claude/
+
+# VS Code extension builds
+vscode-ext/out/
+vscode-ext/*.vsix

@@ -1,0 +1,98 @@
+{
+  "app": {
+    "title": "프로젝트 트래커",
+    "logout": "로그아웃",
+    "loading": "불러오는 중...",
+    "error": "오류가 발생했습니다",
+    "retry": "다시 시도",
+    "cancel": "취소",
+    "confirm": "확인",
+    "save": "저장",
+    "delete": "삭제",
+    "edit": "수정",
+    "back": "뒤로"
+  },
+  "nav": {
+    "home": "대시보드",
+    "projects": "프로젝트",
+    "users": "사용자 관리",
+    "settings": "설정"
+  },
+  "home": {
+    "title": "대시보드",
+    "welcome": "{name}님, 안녕하세요",
+    "summary": "현재 {count}개의 활성 프로젝트가 있습니다",
+    "quickActions": "빠른 작업"
+  },
+  "login": {
+    "title": "로그인",
+    "email": "이메일",
+    "password": "비밀번호",
+    "submit": "로그인",
+    "asAdmin": "관리자로 로그인 (데모)",
+    "asMember": "일반 사용자로 로그인 (데모)",
+    "errorInvalid": "이메일 또는 비밀번호가 올바르지 않습니다"
+  },
+  "projects": {
+    "title": "프로젝트 목록",
+    "empty": "아직 프로젝트가 없습니다",
+    "newButton": "새 프로젝트",
+    "searchPlaceholder": "프로젝트 이름으로 검색",
+    "filterAll": "전체",
+    "filterActive": "진행 중",
+    "filterArchived": "보관됨",
+    "status": {
+      "active": "진행 중",
+      "archived": "보관됨",
+      "planning": "계획 중"
+    },
+    "new": {
+      "title": "새 프로젝트 만들기",
+      "name": "프로젝트 이름",
+      "description": "설명",
+      "submit": "만들기",
+      "successMessage": "프로젝트가 생성되었습니다"
+    },
+    "detail": {
+      "title": "프로젝트 상세",
+      "tabOverview": "개요",
+      "tabMembers": "멤버",
+      "tabActivity": "활동",
+      "memberCount": "{count}명의 멤버",
+      "deleteConfirmTitle": "프로젝트 삭제",
+      "deleteConfirmMessage": "{name} 프로젝트를 영구 삭제합니다. 이 작업은 되돌릴 수 없습니다."
+    }
+  },
+  "users": {
+    "title": "사용자 관리",
+    "columnName": "이름",
+    "columnEmail": "이메일",
+    "columnRole": "역할",
+    "columnActions": "작업",
+    "roleAdmin": "관리자",
+    "roleMember": "일반 사용자",
+    "changeRole": "역할 변경",
+    "deleteUser": "사용자 삭제"
+  },
+  "settings": {
+    "title": "설정",
+    "profile": "프로필",
+    "displayName": "표시 이름",
+    "email": "이메일",
+    "language": "언어",
+    "languageKorean": "한국어",
+    "languageEnglish": "English",
+    "saveSuccess": "저장되었습니다"
+  },
+  "notFound": {
+    "title": "페이지를 찾을 수 없습니다",
+    "message": "요청하신 페이지가 존재하지 않습니다",
+    "goHome": "홈으로 이동"
+  },
+  "errors": {
+    "nameRequired": "이름은 필수입니다",
+    "emailRequired": "이메일은 필수입니다",
+    "emailInvalid": "올바른 이메일 형식이 아닙니다",
+    "passwordMin": "비밀번호는 최소 8자 이상이어야 합니다"
+  }
+}

@@ -1,0 +1,90 @@
+{
+  "name": "manual-drawer-vscode",
+  "displayName": "Manual Drawer",
+  "description": "Vue/Nuxt 앱에서 사용자 매뉴얼을 자동 생성·편집",
+  "version": "0.0.1",
+  "publisher": "injaehwang",
+  "private": true,
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/injaehwang/manual-drawer.git",
+    "directory": "vscode-ext"
+  },
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "categories": ["Other"],
+  "activationEvents": ["onStartupFinished"],
+  "main": "./out/extension.js",
+  "contributes": {
+    "commands": [
+      { "command": "manualDrawer.detect", "title": "Manual: Detect environment", "category": "Manual" },
+      { "command": "manualDrawer.parse", "title": "Manual: Parse static sources", "category": "Manual" },
+      { "command": "manualDrawer.ir", "title": "Manual: Build IR", "category": "Manual" },
+      { "command": "manualDrawer.capture", "title": "Manual: Capture (Playwright)", "category": "Manual" },
+      { "command": "manualDrawer.author", "title": "Manual: Author (LLM)", "category": "Manual" },
+      { "command": "manualDrawer.render", "title": "Manual: Render MDX + Build site", "category": "Manual" },
+      { "command": "manualDrawer.refreshTree", "title": "Manual: Refresh IR tree", "category": "Manual", "icon": "$(refresh)" },
+      { "command": "manualDrawer.openPageMdx", "title": "Manual: Open page MDX", "category": "Manual" },
+      { "command": "manualDrawer.openScreenshot", "title": "Manual: Open screenshot", "category": "Manual" }
+    ],
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "manual-drawer",
+          "title": "Manual Drawer",
+          "icon": "media/icon.svg"
+        }
+      ]
+    },
+    "views": {
+      "manual-drawer": [
+        {
+          "id": "manualDrawer.irTree",
+          "name": "IR",
+          "icon": "$(list-tree)"
+        }
+      ]
+    },
+    "menus": {
+      "view/title": [
+        {
+          "command": "manualDrawer.refreshTree",
+          "when": "view == manualDrawer.irTree",
+          "group": "navigation"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "Manual Drawer",
+      "properties": {
+        "manualDrawer.projectPath": {
+          "type": "string",
+          "default": "",
+          "description": "분석할 Vue 프로젝트의 상대 또는 절대 경로. 비우면 워크스페이스 루트 사용."
+        },
+        "manualDrawer.llmProvider": {
+          "type": "string",
+          "enum": ["mock", "codex"],
+          "default": "mock",
+          "description": "manual author의 기본 provider"
+        }
+      }
+    }
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run compile",
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./",
+    "package": "vsce package --no-dependencies"
+  },
+  "devDependencies": {
+    "@types/node": "^22.9.0",
+    "@types/vscode": "^1.90.0",
+    "typescript": "^5.6.3"
+  },
+  "dependencies": {
+    "manual-drawer": "file:.."
+  }
+}

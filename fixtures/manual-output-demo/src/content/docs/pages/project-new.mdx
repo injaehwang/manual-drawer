@@ -1,0 +1,51 @@
+---
+title: 새 프로젝트
+description: 새 프로젝트를 생성하는 폼
+sidebar:
+  order: 2
+---
+
+import PageHero from '@components/PageHero.astro'
+import Annotated from '@components/Annotated.astro'
+
+<PageHero
+  screenshot="/screenshots/project-new-form.svg"
+  alt="새 프로젝트 만들기 폼"
+  role="관리자"
+  locale="한국어"
+  state="빈 폼"
+/>
+
+## 개요
+
+새 프로젝트의 이름과 설명을 입력해 생성합니다. 생성 즉시 **계획 중** 상태로 등록됩니다.
+
+## 접근 조건
+
+- 로그인 필요
+- 역할: 관리자 또는 일반 사용자
+- URL: `/projects/new`
+
+## 입력 필드
+
+<Annotated
+  image="/screenshots/project-new-form.svg"
+  alt="프로젝트 생성 폼의 입력 필드"
+  markers={[
+    { x: 50, y: 30, label: '프로젝트 이름 (필수) — 비워두면 에러 메시지 표시' },
+    { x: 50, y: 52, label: '설명 (선택) — 여러 줄 입력 가능' },
+    { x: 68, y: 75, label: '취소 — 이전 페이지로 이동' },
+    { x: 78, y: 75, label: '만들기 — 검증 후 상세 페이지로 이동' }
+  ]}
+/>
+
+## 유효성 검사
+
+| 필드 | 규칙 | 오류 메시지 |
+|---|---|---|
+| 이름 | 1자 이상 필수 | "이름은 필수입니다" |
+| 설명 | 제한 없음 | — |
+
+## 성공 시
+
+생성된 프로젝트의 상세 페이지(`/projects/:id`)로 자동 이동합니다.

@@ -1,0 +1,32 @@
+---
+interface Row { feature: string; values: string[]; note?: string }
+interface Props { roles: string[]; rows: Row[] }
+const { roles, rows } = Astro.props
+---
+
+<div class="role-matrix">
+  <table>
+    <thead>
+      <tr>
+        <th>요소</th>
+        {roles.map((r) => <th>{r}</th>)}
+      </tr>
+    </thead>
+    <tbody>
+      {rows.map((row) => (
+        <tr>
+          <td>{row.feature}{row.note && <span class="note"> — {row.note}</span>}</td>
+          {row.values.map((v) => <td>{v}</td>)}
+        </tr>
+      ))}
+    </tbody>
+  </table>
+</div>
+
+<style>
+  .role-matrix .note {
+    color: var(--sl-color-gray-3);
+    font-weight: 400;
+    font-size: 0.85rem;
+  }
+</style>

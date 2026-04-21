@@ -1,0 +1,24 @@
+{
+  "name": "@manual-drawer-fixture/manual-output-demo",
+  "version": "0.0.0",
+  "private": true,
+  "description": "최종 매뉴얼의 레이아웃·컴포넌트·다국어·role 분기 표현을 보여주는 Starlight 프로젝트. manual-drawer의 Renderer가 생성할 MDX 구조의 골든 샘플.",
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "start": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "astro": "astro"
+  },
+  "dependencies": {
+    "@astrojs/starlight": "^0.29.3",
+    "astro": "^4.16.18",
+    "sharp": "^0.33.5",
+    "zod": "^3.23.8"
+  },
+  "overrides": {
+    "zod": "^3.23.8",
+    "@astrojs/sitemap": "3.6.1"
+  }
+}

@@ -1,0 +1,14 @@
+---
+interface Task { href: string; name: string; desc?: string }
+interface Props { tasks: Task[] }
+const { tasks } = Astro.props
+---
+
+<div class="task-list">
+  {tasks.map((t) => (
+    <a href={t.href}>
+      <div class="task-name">→ {t.name}</div>
+      {t.desc && <div class="task-desc">{t.desc}</div>}
+    </a>
+  ))}
+</div>

@@ -1,0 +1,33 @@
+---
+title: Getting Started
+description: Project Tracker user manual overview
+---
+
+import PageHero from '@components/PageHero.astro'
+import TaskList from '@components/TaskList.astro'
+
+This manual is the user guide for the **Project Tracker** app. All content is automatically generated from the app's actual screens and behavior.
+
+<PageHero screenshot="/screenshots/home.svg" alt="Dashboard" role="admin" locale="English" state="default" />
+
+## Structure
+
+- **Getting Started** — overview and roles (this page)
+- **Pages** — per-screen documentation
+- **Task Guides** — cross-screen procedures
+
+## Roles
+
+The app supports two roles.
+
+- **Admin** — full access including user management and deletions
+- **Member** — view, create, edit projects; no user management
+
+## Common Tasks
+
+<TaskList
+  tasks={[
+    { href: '/en/tasks/create-project', name: 'Create a new project', desc: 'Start from the project list and fill in the form' },
+    { href: '/en/tasks/delete-project', name: 'Delete a project', desc: 'Admin only. Goes through a confirmation dialog' }
+  ]}
+/>
